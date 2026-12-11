@@ -5,8 +5,17 @@ import java.util.ArrayList;
 
 public class Rutina {
  
+private int idRutina;
 private String nombre;
 private ArrayList<Ejercicio> ejercicios;
+
+public int getIdRutina() {
+    return idRutina;
+}
+
+public void setIdRutina(int idRutina) {
+    this.idRutina = idRutina;
+}
 
  
 public Rutina(String nombre) {

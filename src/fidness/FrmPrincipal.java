@@ -1,5 +1,6 @@
 
 package fidness;
+import fidness.cliente.Cliente;
 
 
 public class FrmPrincipal extends javax.swing.JFrame {
@@ -26,6 +27,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnVerEjercicios = new javax.swing.JButton();
         btnCrearRutina = new javax.swing.JButton();
         btnVerRutina = new javax.swing.JButton();
+        btnModificarRutina = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("FIDNESS - Menú Principal");
@@ -43,20 +45,25 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnVerRutina.setText("Ver mi rutina");
         btnVerRutina.addActionListener(this::btnVerRutinaActionPerformed);
 
+        btnModificarRutina.setText("Modificar rutina");
+        btnModificarRutina.addActionListener(this::btnModificarRutinaActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addContainerGap(103, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(btnVerEjercicios, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnCrearRutina, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnVerRutina, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(77, 77, 77)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnModificarRutina)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(btnVerEjercicios, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnCrearRutina, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnVerRutina, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGap(61, 61, 61)))
                 .addGap(76, 76, 76))
         );
         layout.setVerticalGroup(
@@ -70,7 +77,9 @@ public class FrmPrincipal extends javax.swing.JFrame {
                 .addComponent(btnCrearRutina)
                 .addGap(18, 18, 18)
                 .addComponent(btnVerRutina)
-                .addContainerGap(155, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(btnModificarRutina)
+                .addContainerGap(114, Short.MAX_VALUE))
         );
 
         pack();
@@ -107,17 +116,227 @@ ventanaRutina.setVisible(true);
     }//GEN-LAST:event_btnCrearRutinaActionPerformed
 
     private void btnVerRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerRutinaActionPerformed
-    if (ventanaRutina == null || ventanaRutina.getRutina() == null) {
-    javax.swing.JOptionPane.showMessageDialog(this, "Primero debe crear una rutina");
+ String rutinas = Cliente.consultarRutinas();
+ 
+ if (rutinas.equals("SESION_INVALIDA")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "La sesión no es válida. Debe iniciar sesión nuevamente.");
+
+    FrmLogin login = new FrmLogin();
+    login.setVisible(true);
+    this.dispose();
+
     return;
 }
- String ejercicios = ventanaRutina.getRutina().obtenerEjercicios();
-javax.swing.JOptionPane.showMessageDialog(this, ejercicios);     
+
+if (rutinas.equals("ERROR_CONEXION")
+        || rutinas.equals("ERROR_BD")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "No se pudieron consultar las rutinas.");
+    return;
+}
+
+if (rutinas.equals("No tiene rutinas guardadas.")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this, rutinas);
+    return;
+}
+
+String seleccion = javax.swing.JOptionPane.showInputDialog(this,
+        rutinas + "\nIngrese el ID de la rutina que desea consultar:");
+
+if (seleccion == null) {
+    return;
+}
+
+try {
+
+    int idRutina = Integer.parseInt(seleccion.trim());
+
+    String ejercicios = Cliente.consultarEjercicios(idRutina);
+    
+    if (ejercicios.equals("SESION_INVALIDA")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "La sesión no es válida. Debe iniciar sesión nuevamente.");
+
+    FrmLogin login = new FrmLogin();
+    login.setVisible(true);
+    this.dispose();
+
+    return;
+}
+
+    if (ejercicios.equals("RUTINA_NO_ENCONTRADA")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "La rutina seleccionada no existe.");
+
+} else if (ejercicios.equals("ERROR_CONEXION")
+        || ejercicios.equals("ERROR_BD")
+        || ejercicios.equals("ERROR_RUTINA")) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "No se pudo consultar la rutina.");
+
+    } else {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Ejercicios de la rutina:\n" + ejercicios);
+    }
+
+} catch (NumberFormatException e) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Debe ingresar un identificador válido.");
+}   
         
         
         
         
     }//GEN-LAST:event_btnVerRutinaActionPerformed
+
+    private void btnModificarRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarRutinaActionPerformed
+       String rutinas = Cliente.consultarRutinas();
+
+if (rutinas.equals("ERROR_CONEXION")
+        || rutinas.equals("ERROR_BD")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "No se pudieron consultar las rutinas.");
+    return;
+}
+
+if (rutinas.equals("No tiene rutinas guardadas.")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this, rutinas);
+    return;
+}
+
+String seleccion = javax.swing.JOptionPane.showInputDialog(this,
+        rutinas + "\nIngrese el ID de la rutina que desea modificar:");
+
+if (seleccion == null) {
+    return;
+}
+
+try {
+
+    int idRutina = Integer.parseInt(seleccion.trim());
+
+    String ejercicios = Cliente.consultarEjercicios(idRutina);
+
+    if (ejercicios.equals("RUTINA_NO_ENCONTRADA")
+            || ejercicios.equals("ERROR_RUTINA")) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "La rutina seleccionada no existe.");
+        return;
+    }
+
+    if (ejercicios.equals("ERROR_CONEXION")
+            || ejercicios.equals("ERROR_BD")) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "No se pudo consultar la rutina.");
+        return;
+    }
+ 
+String[] opciones = {
+    "Agregar ejercicio",
+    "Eliminar ejercicio",
+    "Cancelar"
+};
+
+int opcion = javax.swing.JOptionPane.showOptionDialog(
+        this,
+        "Ejercicios actuales:\n" + ejercicios,
+        "Modificar rutina",
+        javax.swing.JOptionPane.DEFAULT_OPTION,
+        javax.swing.JOptionPane.QUESTION_MESSAGE,
+        null,
+        opciones,
+        opciones[0]);
+
+if (opcion == 0) {
+
+    String[] disponibles = {
+        "Sentadilla",
+        "Press de banca",
+        "Jalón al pecho",
+        "Elevaciones laterales",
+        "Curl de bíceps",
+        "Extensión de tríceps"
+    };
+
+    String ejercicio = (String) javax.swing.JOptionPane.showInputDialog(
+            this,
+            "Seleccione el ejercicio que desea agregar:",
+            "Agregar ejercicio",
+            javax.swing.JOptionPane.QUESTION_MESSAGE,
+            null,
+            disponibles,
+            disponibles[0]);
+
+    if (ejercicio == null) {
+        return;
+    }
+
+    if (Cliente.agregarEjercicio(idRutina, ejercicio)) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Ejercicio agregado correctamente.");
+
+    } else {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "No se pudo agregar el ejercicio.");
+    }
+}
+if (opcion == 1) {
+
+    if (ejercicios.equals("No hay ejercicios disponibles.")) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "La rutina no contiene ejercicios.");
+        return;
+    }
+
+    String[] listaEjercicios = ejercicios.split("\n");
+
+    String ejercicio = (String) javax.swing.JOptionPane.showInputDialog(
+            this,
+            "Seleccione el ejercicio que desea eliminar:",
+            "Eliminar ejercicio",
+            javax.swing.JOptionPane.QUESTION_MESSAGE,
+            null,
+            listaEjercicios,
+            listaEjercicios[0]);
+
+    if (ejercicio == null) {
+        return;
+    }
+
+    if (Cliente.eliminarEjercicio(idRutina, ejercicio)) {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Ejercicio eliminado correctamente.");
+
+    } else {
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "No se pudo eliminar el ejercicio.");
+    }
+}
+
+} catch (NumberFormatException e) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Debe ingresar un identificador válido.");
+}
+    }//GEN-LAST:event_btnModificarRutinaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -146,6 +365,7 @@ javax.swing.JOptionPane.showMessageDialog(this, ejercicios);
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCrearRutina;
+    private javax.swing.JButton btnModificarRutina;
     private javax.swing.JButton btnVerEjercicios;
     private javax.swing.JButton btnVerRutina;
     private javax.swing.JLabel jLabel1;
