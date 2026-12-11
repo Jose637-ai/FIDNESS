@@ -2,6 +2,7 @@
 package fidness;
 import fidness.clases.Rutina;
 import fidness.clases.Ejercicio;
+import fidness.cliente.Cliente;
 
 public class FrmCrearRutina extends javax.swing.JFrame {
 
@@ -126,10 +127,31 @@ public Rutina getRutina() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarRutinaActionPerformed
-    String nombre = txtNombreRutina.getText();
+    String nombre = txtNombreRutina.getText().trim();
+
+if (nombre.isEmpty() || nombre.length() > 100) {
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Ingrese un nombre válido para la rutina.");
+    return;
+}
+
+int idRutina = Cliente.crearRutina(nombre);
+
+
+if (idRutina > 0) {
+
     rutina = new Rutina(nombre);
-    javax.swing.JOptionPane.showMessageDialog(this, "Rutina creada: " + nombre);
-   
+    rutina.setIdRutina(idRutina);
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Rutina guardada correctamente.");
+
+} else {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "No se pudo guardar la rutina.");
+}
+
     
     }//GEN-LAST:event_btnGuardarRutinaActionPerformed
 
@@ -144,9 +166,27 @@ public Rutina getRutina() {
     javax.swing.JOptionPane.showMessageDialog(this, "Primero debe crear una rutina");
     return;
 }
-    Ejercicio ejercicio = new Ejercicio(nombreEjercicio, "Pierna", "", "");   
-    rutina.agregarEjercicio(ejercicio); 
-    javax.swing.JOptionPane.showMessageDialog(this, "Ejercicio agregado: " + nombreEjercicio);
+nombreEjercicio = cmbEjercicios.getSelectedItem().toString();
+
+boolean agregado = Cliente.agregarEjercicio(
+        rutina.getIdRutina(), nombreEjercicio);
+
+
+if (agregado) {
+
+    Ejercicio ejercicio = new Ejercicio(
+            nombreEjercicio, "", "", "");
+
+    rutina.agregarEjercicio(ejercicio);
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Ejercicio guardado correctamente: " + nombreEjercicio);
+
+} else {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "No se pudo guardar el ejercicio.");
+}
         
         
         

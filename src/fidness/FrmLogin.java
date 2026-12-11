@@ -4,7 +4,7 @@
  */
 package fidness;
 
-import fidness.clases.Usuario;
+import fidness.cliente.Cliente;
 
 public class FrmLogin extends javax.swing.JFrame {
     
@@ -53,10 +53,10 @@ public class FrmLogin extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(txtContrasena, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(btnIngresar)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(35, 35, 35)
+                        .addGroup(layout.createSequentialGroup()
+                            .addGap(35, 35, 35)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(btnIngresar)
                                 .addComponent(jLabel1)))
                         .addGroup(layout.createSequentialGroup()
                             .addComponent(jLabel2)
@@ -90,21 +90,37 @@ public class FrmLogin extends javax.swing.JFrame {
 String usuario = txtUsuario.getText();
 String contrasena = new String(txtContrasena.getPassword());
 
-Usuario usuario1 = new Usuario("Jose", "jose123", "1234");
+if (usuario.isEmpty() || contrasena.isEmpty()) {
 
-boolean acceso = usuario1.iniciarSesion(usuario, contrasena);
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Debe completar todos los campos.");
 
-if (acceso) {
-    javax.swing.JOptionPane.showMessageDialog(this, "Bienvenido a FIDNESS");
+    return;
+}
 
-FrmPrincipal principal = new FrmPrincipal();
-principal.setVisible(true);
+String respuesta = Cliente.iniciarSesion(usuario, contrasena);
 
-this.dispose();
+if (respuesta.equals("ACCESO_CORRECTO")) {
+    
+   System.out.println("ID del usuario: " + Cliente.getIdUsuario());
 
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Bienvenido a FIDNESS");
+
+    FrmPrincipal principal = new FrmPrincipal();
+    principal.setVisible(true);
+
+    this.dispose();
+
+} else if (respuesta.equals("ACCESO_DENEGADO")) {
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Usuario o contraseña incorrectos");
 
 } else {
-    javax.swing.JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos");
+
+    javax.swing.JOptionPane.showMessageDialog(this,
+            "Error de comunicación con el servidor.");
 }
 
 
